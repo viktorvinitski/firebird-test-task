@@ -1,7 +1,16 @@
+import axios, { type AxiosError, isAxiosError } from 'axios';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? 'https://train-booking-assignment.onrender.com';
 
+// Timeout and JSON handling live here, under axios — request functions never
+// have to set up an AbortController themselves just to guard against a slow API.
 const DEFAULT_TIMEOUT_MS = 15_000;
+
+const httpClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: DEFAULT_TIMEOUT_MS,
+});
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -11,10 +20,6 @@ export interface ApiFetchOptions {
   method?: HttpMethod;
   params?: QueryParams;
   body?: unknown;
-  /** Caller-controlled abort signal, e.g. to cancel a request on unmount or on a new search. */
-  signal?: AbortSignal;
-  /** Safety-net timeout in case the API hangs; defaults to 15s. */
-  timeoutMs?: number;
 }
 
 interface ApiErrorPayload {
@@ -38,59 +43,30 @@ export class ApiError extends Error {
   }
 }
 
-function buildUrl(path: string, params?: QueryParams): string {
-  const url = new URL(path, API_BASE_URL);
-  if (params) {
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined) {
-        url.searchParams.set(key, String(value));
-      }
-    }
-  }
-  return url.toString();
-}
-
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { method = 'GET', params, body, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+  const { method = 'GET', params, body } = options;
 
-  const timeoutController = new AbortController();
-  const timeoutId = setTimeout(() => timeoutController.abort(), timeoutMs);
-  const requestSignal = signal
-    ? AbortSignal.any([signal, timeoutController.signal])
-    : timeoutController.signal;
-
-  let response: Response;
   try {
-    response = await fetch(buildUrl(path, params), {
+    const response = await httpClient.request<T>({
+      url: path,
       method,
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-      signal: requestSignal,
+      params,
+      data: body,
     });
+    return response.data;
   } catch (error) {
-    if (signal?.aborted) {
-      // Caller cancelled on purpose (e.g. new search superseded this one) — let them handle it.
-      throw error;
+    if (isAxiosError(error)) {
+      const axiosError = error as AxiosError<ApiErrorPayload>;
+
+      if (axiosError.response) {
+        const message = axiosError.response.data?.error ?? axiosError.message;
+        throw new ApiError(message, axiosError.response.status, axiosError.response.data);
+      }
+      if (axiosError.code === 'ECONNABORTED') {
+        throw new ApiError('Request timed out. Please try again.', 0);
+      }
+      throw new ApiError('Network error. Please check your connection and try again.', 0);
     }
-    if (timeoutController.signal.aborted) {
-      throw new ApiError('Request timed out. Please try again.', 0);
-    }
-    throw new ApiError('Network error. Please check your connection and try again.', 0);
-  } finally {
-    clearTimeout(timeoutId);
+    throw error;
   }
-
-  const isJson = response.headers.get('content-type')?.includes('application/json');
-  const payload = isJson ? ((await response.json().catch(() => undefined)) as unknown) : undefined;
-
-  if (!response.ok) {
-    const errorMessage = (payload as ApiErrorPayload | undefined)?.error;
-    throw new ApiError(
-      errorMessage ?? response.statusText ?? 'Request failed',
-      response.status,
-      payload,
-    );
-  }
-
-  return payload as T;
 }
