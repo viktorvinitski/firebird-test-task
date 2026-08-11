@@ -1,12 +1,5 @@
-'use client';
-
-import { Button, Typography } from 'antd';
+import { redirect } from 'next/navigation';
 
 export default function Home() {
-  return (
-    <main style={{ padding: 24 }}>
-      <Typography.Title level={2}>Train Search</Typography.Title>
-      <Button type="primary">Ant Design works</Button>
-    </main>
-  );
+  redirect('/search');
 }

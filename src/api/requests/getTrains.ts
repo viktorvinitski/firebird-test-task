@@ -23,6 +23,16 @@ export interface GetTrainsResponse {
   limit: number;
 }
 
-export function getTrains(params: GetTrainsParams = {}): Promise<GetTrainsResponse> {
-  return apiFetch<GetTrainsResponse>('/trains', { params });
+type GetTrainsResult = { data: GetTrainsResponse | null; error: boolean };
+
+export async function getTrains(params: GetTrainsParams = {}): Promise<GetTrainsResult> {
+  let data: GetTrainsResponse | null = null;
+  let error = false;
+  try {
+    data = await apiFetch<GetTrainsResponse>('/trains', { params });
+  } catch {
+    error = true;
+  }
+
+  return { data, error };
 }

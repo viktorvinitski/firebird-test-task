@@ -1,9 +1,17 @@
 import { apiFetch } from '../client';
 import type { Station } from '../types';
 
-/** Keyed by station id, e.g. `{ berlin: { code: "BER", name: "Berlin", country: "Germany" } }`. */
 export type GetStationsResponse = Record<string, Station>;
+type GetStationsResult = { data: GetStationsResponse | null; error: boolean };
 
-export function getStations(): Promise<GetStationsResponse> {
-  return apiFetch<GetStationsResponse>('/stations');
+export async function getStations(): Promise<GetStationsResult> {
+  let stations: GetStationsResponse | null = null;
+  let error = false;
+  try {
+    stations = await apiFetch<GetStationsResponse>('/stations');
+  } catch {
+    error = true;
+  }
+
+  return { data: stations, error };
 }
