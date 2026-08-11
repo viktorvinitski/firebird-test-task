@@ -33,12 +33,14 @@ export function SearchTrainsForm({ stations, stationsError, initialValues }: Pro
 
   const handleFinish = (values: SearchFormValues) => {
     const params = new URLSearchParams();
-    if (values.from) params.set('from', values.from);
-    if (values.to) params.set('to', values.to);
-    if (values.date) params.set('date', values.date.format(DATE_FORMAT));
-    if (values.maxBudget !== undefined && values.maxBudget !== null) {
+    params.set('from', values.from);
+    params.set('to', values.to);
+    params.set('date', values.date.format(DATE_FORMAT));
+    if (values.maxBudget) {
       params.set('maxBudget', String(values.maxBudget));
     }
+    params.set('sortOrder', 'asc');
+    params.set('page', '1');
     router.push(`/search/results?${params.toString()}`);
   };
 
@@ -91,7 +93,21 @@ export function SearchTrainsForm({ stations, stationsError, initialValues }: Pro
           <DatePicker style={{ width: '100%' }} format={DATE_FORMAT} />
         </Form.Item>
 
-        <Form.Item name="maxBudget" label="Maximum budget (EUR)">
+        <Form.Item
+          name="maxBudget"
+          label="Maximum budget (EUR)"
+          rules={[
+            {
+              validator: (_, value) => {
+                if (value === null || value === undefined || value > 5) {
+                  return Promise.resolve();
+                }
+
+                return Promise.reject(new Error('Max budget must be more than 5'));
+              },
+            },
+          ]}
+        >
           <InputNumber style={{ width: '100%' }} min={0} placeholder="e.g. 80" />
         </Form.Item>
 
