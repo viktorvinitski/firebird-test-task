@@ -7,6 +7,6 @@ export interface TrainResultsData {
 
 export interface TrainResultsProps {
   result: TrainResultsData;
-  maxBudget?: number;
+  maxBudget?: string;
   pageSize: number;
 }
