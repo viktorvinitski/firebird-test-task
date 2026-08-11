@@ -35,7 +35,9 @@ export function SearchTrainsForm({ stations, stationsError, initialValues }: Pro
     const params = new URLSearchParams();
     params.set('from', values.from);
     params.set('to', values.to);
-    params.set('date', values.date.format(DATE_FORMAT));
+    if (values.date) {
+      params.set('date', values.date.format(DATE_FORMAT));
+    }
     if (values.maxBudget) {
       params.set('maxBudget', String(values.maxBudget));
     }
@@ -89,7 +91,11 @@ export function SearchTrainsForm({ stations, stationsError, initialValues }: Pro
           />
         </Form.Item>
 
-        <Form.Item name="date" label="Date" rules={[{ required: true, message: 'Select a date' }]}>
+        <Form.Item
+          name="date"
+          label="Date"
+          // rules={[{ required: true, message: 'Select a date' }]}
+        >
           <DatePicker style={{ width: '100%' }} format={DATE_FORMAT} />
         </Form.Item>
 

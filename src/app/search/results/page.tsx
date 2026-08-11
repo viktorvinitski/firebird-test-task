@@ -12,11 +12,11 @@ export default async function SearchResultsPage(props: PageProps<'/search/result
   const from = getFirstParam(searchParams.from);
   const to = getFirstParam(searchParams.to);
   const date = getFirstParam(searchParams.date);
-  const maxBudgetParam = getFirstParam(searchParams.maxBudget);
+  const maxBudget = getFirstParam(searchParams.maxBudget);
   const sortOrder = getFirstParam(searchParams.sortOrder) as GetTrainsSortOrder;
   const page = Number(getFirstParam(searchParams.page));
 
-  if (!from || !to || !date) {
+  if (!from || !to) {
     redirect('/search');
   }
 
@@ -36,11 +36,7 @@ export default async function SearchResultsPage(props: PageProps<'/search/result
       <h1>
         {from} &rarr; {to}
       </h1>
-      <TrainResults
-        result={trainsResult}
-        maxBudget={maxBudgetParam ? Number(maxBudgetParam) : undefined}
-        pageSize={PAGE_SIZE}
-      />
+      <TrainResults result={trainsResult} maxBudget={maxBudget} pageSize={PAGE_SIZE} />
     </main>
   );
 }
