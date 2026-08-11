@@ -1,5 +1,6 @@
 'use client';
 
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, InputNumber, Space } from 'antd';
 import { BookingContentProps } from '@/components/TrainDetails/model';
@@ -15,6 +16,7 @@ export function BookingContent({
   submitting,
 }: BookingContentProps) {
   const router = useRouter();
+  const [isNavigating, startNavigation] = useTransition();
 
   if (booking) {
     return (
@@ -35,7 +37,11 @@ export function BookingContent({
         title="This train is sold out"
         description="Please go back and choose another train."
         action={
-          <Button size="small" onClick={() => router.back()}>
+          <Button
+            size="small"
+            loading={isNavigating}
+            onClick={() => startNavigation(() => router.back())}
+          >
             Back to results
           </Button>
         }
