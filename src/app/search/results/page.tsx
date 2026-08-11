@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getTrains } from '@/api';
+import { getTrains, GetTrainsSortOrder } from '@/api';
 import { TrainResults } from '@/components/TrainResults';
 import { getFirstParam } from '@/lib/queryParams';
 
@@ -13,8 +13,8 @@ export default async function SearchResultsPage(props: PageProps<'/search/result
   const to = getFirstParam(searchParams.to);
   const date = getFirstParam(searchParams.date);
   const maxBudgetParam = getFirstParam(searchParams.maxBudget);
-  const sortOrder = getFirstParam(searchParams.sortOrder) === 'desc' ? 'desc' : 'asc';
-  const page = Math.max(1, Number(getFirstParam(searchParams.page)) || 1);
+  const sortOrder = getFirstParam(searchParams.sortOrder) as GetTrainsSortOrder;
+  const page = Number(getFirstParam(searchParams.page));
 
   if (!from || !to || !date) {
     redirect('/search');

@@ -10,8 +10,8 @@ export interface SearchFormInitialValues {
 }
 
 export interface SearchFormValues {
-  from?: string;
-  to?: string;
-  date?: Dayjs;
+  from: string;
+  to: string;
+  date: Dayjs;
   maxBudget?: number;
 }
