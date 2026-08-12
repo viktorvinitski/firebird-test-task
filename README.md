@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Train Search
 
-## Getting Started
+Next.js + TypeScript + Ant Design train search & booking flow.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) — redirects to `/search`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What was implemented
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **`/search`** — city/date/budget form, syncs to URL query params (shareable, prefills from URL).
+- **`/search/results`** — server-fetched train list, sort by price, pagination, client-side budget filter, save-for-later (pinned to top), back to search.
+- **`/trains/[id]`** — train details + booking (seat count), 409/sold-out handling, accurate seat count after booking, 404 for bad ids.
+- **Save for later** — localStorage, no backend accounts yet.
+- **Resilience** — loading states for all navigation, friendly retry UI on API errors instead of a broken page.
+- **Responsive** — mobile-first list/form layout.
+- **"Reset demo data" button** — calls `POST /reset` for easy retesting.
+- **API layer** (`src/api`) — one typed file per endpoint, shared fetch/error handling.
 
-## Learn More
+## What was not implemented and why
 
-To learn more about Next.js, take a look at the following resources:
+- **Accounts / cross-device sync** — the brief itself defers this to next quarter with no backend support today, so "save for later" is local-only (`localStorage`) instead.
+- **Automated tests** — not called out by the brief; with an 8h budget, time went into the working slice, verified manually (typecheck/lint/build + direct API checks).
+- **Pixel-perfect design / animations** — explicitly listed as not expected.
+- **Known gap, left as-is**: in production, `notFound()`/`redirect()` on `/trains/[id]` and `/search/results` return HTTP 200 instead of 404/307, because `@ant-design/nextjs-registry` forces streaming SSR (to inject Ant Design's CSS) and the status is committed before those calls resolve. This works against the brief's indexability goal for those specific edge cases; fixing it means dropping that style-registry approach or restructuring the checks — bigger than this timebox.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Assumptions
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **`GET /trains` has no price filter**, though the brief's flow requires a max-budget step — filtering happens client-side on the page of results already returned, so `total`/pagination reflect the unfiltered set.
+- **`from`/`to` match station names** (e.g. "Berlin"), not the `/stations` dictionary key or `code` — confirmed by testing the live API.
+- **Route structure** (`/search` → `/search/results` → `/trains/[id]`) isn't prescribed by the brief — chosen so each step is its own shareable URL.
 
-## Deploy on Vercel
+## AI agent logs
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[`AI_LOG.md`](./AI_LOG.md) — full, unedited export of the Claude Code sessions this project was built in (tool calls/results collapsed into `<details>` blocks for readability, nothing removed).
