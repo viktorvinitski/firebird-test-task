@@ -4,9 +4,21 @@ import { useCallback, useMemo, useTransition } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { StarFilled, StarOutlined } from '@ant-design/icons';
-import { Alert, Button, Empty, List, Pagination, Segmented, Spin, Tag, Typography } from 'antd';
-import type { TrainResultsProps } from '@/components/TrainResults/model';
+import {
+  Alert,
+  Button,
+  Empty,
+  List,
+  Pagination,
+  Segmented,
+  Space,
+  Spin,
+  Tag,
+  Typography,
+} from 'antd';
+import type { TrainResultsProps } from './model';
 import { useSavedTrains } from '@/lib/savedTrains';
+import styles from './TrainResults.module.css';
 
 export function TrainResults({ result, maxBudget, pageSize }: TrainResultsProps) {
   const router = useRouter();
@@ -71,27 +83,21 @@ export function TrainResults({ result, maxBudget, pageSize }: TrainResultsProps)
   return (
     <div style={{ marginTop: 32, maxWidth: 720 }}>
       <Spin spinning={isPending}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 16,
-            gap: 16,
-          }}
-        >
+        <div className={styles.header}>
           <Typography.Text strong>
             {sortedTrains.length} of {total} train{total === 1 ? '' : 's'}
             {Number(maxBudget) > 0 ? ` (within €${maxBudget})` : ''}
           </Typography.Text>
-          <Segmented
-            value={sortOrder}
-            onChange={(value) => setParam('sortOrder', String(value))}
-            options={[
-              { label: 'Cheapest first', value: 'asc' },
-              { label: 'Most expensive first', value: 'desc' },
-            ]}
-          />
+          <Space>
+            <Segmented
+              value={sortOrder}
+              onChange={(value) => setParam('sortOrder', String(value))}
+              options={[
+                { label: 'Cheapest first', value: 'asc' },
+                { label: 'Most expensive first', value: 'desc' },
+              ]}
+            />
+          </Space>
         </div>
 
         {sortedTrains.length === 0 ? (
@@ -102,23 +108,8 @@ export function TrainResults({ result, maxBudget, pageSize }: TrainResultsProps)
             dataSource={sortedTrains}
             rowKey="id"
             renderItem={(train) => (
-              <List.Item
-                style={{
-                  background: isSaved(train.id) ? 'rgba(250, 173, 20, 0.08)' : undefined,
-                  borderRadius: 8,
-                  paddingLeft: 12,
-                  paddingRight: 12,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    width: '100%',
-                    gap: 16,
-                  }}
-                >
+              <List.Item className={`${styles.item} ${isSaved(train.id) ? styles.itemSaved : ''}`}>
+                <Link href={`/trains/${train.id}`} className={styles.row}>
                   <div>
                     <Typography.Text strong>
                       {train.from} → {train.to}
@@ -129,7 +120,7 @@ export function TrainResults({ result, maxBudget, pageSize }: TrainResultsProps)
                       {train.arrivalTime} · {train.carriageClass}
                     </Typography.Text>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
+                  <div className={styles.meta}>
                     <Button
                       type="text"
                       size="small"
@@ -140,22 +131,22 @@ export function TrainResults({ result, maxBudget, pageSize }: TrainResultsProps)
                           <StarOutlined />
                         )
                       }
-                      onClick={() => toggleSaved(train.id)}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        toggleSaved(train.id);
+                      }}
                     >
                       {isSaved(train.id) ? 'Saved' : 'Save'}
                     </Button>
-                    <br />
                     <Typography.Text strong style={{ fontSize: 16 }}>
                       €{train.price}
                     </Typography.Text>
-                    <br />
                     <Tag color={train.seatsLeft > 0 ? 'green' : 'red'}>
                       {train.seatsLeft > 0 ? `${train.seatsLeft} seats left` : 'Sold out'}
                     </Tag>
-                    <br />
-                    <Link href={`/trains/${train.id}`}>View details</Link>
                   </div>
-                </div>
+                </Link>
               </List.Item>
             )}
           />

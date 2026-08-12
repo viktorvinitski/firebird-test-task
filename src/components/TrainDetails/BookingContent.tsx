@@ -3,7 +3,7 @@
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, InputNumber, Space } from 'antd';
-import { BookingContentProps } from '@/components/TrainDetails/model';
+import { BookingContentProps } from './model';
 
 export function BookingContent({
   seats,
@@ -54,7 +54,7 @@ export function BookingContent({
       {bookingError && (
         <Alert type="error" showIcon title={bookingError} style={{ marginBottom: 16 }} />
       )}
-      <Space>
+      <Space wrap>
         <InputNumber
           min={1}
           max={maxSeats}
