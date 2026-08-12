@@ -31,7 +31,7 @@ export default async function SearchResultsPage(props: PageProps<'/search/result
   });
 
   return (
-    <main style={{ padding: 24 }}>
+    <main className="page">
       <Link href={`/search`}>&larr; Back to search</Link>
       <h1>
         {from} &rarr; {to}

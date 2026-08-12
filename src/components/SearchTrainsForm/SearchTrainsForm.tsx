@@ -5,11 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button, DatePicker, Form, InputNumber, notification, Select, Space } from 'antd';
 import dayjs from 'dayjs';
 import type { GetStationsResponse } from '@/api';
-import {
-  DATE_FORMAT,
-  SearchFormInitialValues,
-  SearchFormValues,
-} from '@/components/SearchTrainsForm/model';
+import { DATE_FORMAT, SearchFormInitialValues, SearchFormValues } from './model';
 
 interface Props {
   stations: GetStationsResponse | null;
@@ -57,6 +53,7 @@ export function SearchTrainsForm({ stations, stationsError, initialValues }: Pro
       <Form<SearchFormValues>
         form={form}
         layout="vertical"
+        size="large"
         initialValues={{
           from: initialValues?.from,
           to: initialValues?.to,

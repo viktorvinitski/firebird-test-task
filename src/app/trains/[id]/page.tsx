@@ -7,7 +7,7 @@ export default async function TrainDetailsPage(props: PageProps<'/trains/[id]'>)
   const { data: train, error } = await getTrain({ id: searchParams.id, onError: notFound });
 
   return (
-    <main style={{ padding: 24 }}>
+    <main className="page">
       <TrainDetails train={train} error={error} />
     </main>
   );

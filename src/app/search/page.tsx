@@ -15,7 +15,7 @@ export default async function SearchPage(props: PageProps<'/search'>) {
   const { data: stations, error: stationsError } = await getStations();
 
   return (
-    <main style={{ padding: 24 }}>
+    <main className="page">
       <h1>Train Search</h1>
       <SearchTrainsForm
         stations={stations}

@@ -47,3 +47,13 @@ a {
     color-scheme: dark;
   }
 }
+
+.page {
+  padding: 24px;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 16px;
+  }
+}

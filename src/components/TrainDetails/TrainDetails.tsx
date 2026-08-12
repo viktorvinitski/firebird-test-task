@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { StarFilled, StarOutlined } from '@ant-design/icons';
-import { Alert, Button, Card, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Flex, Space, Tag, Typography } from 'antd';
 import { createBooking, type Booking } from '@/api';
-import type { TrainDetailsProps } from '@/components/TrainDetails/model';
-import { BookingContent } from '@/components/TrainDetails/BookingContent';
+import type { TrainDetailsProps } from './model';
+import { BookingContent } from './BookingContent';
 import { useSavedTrains } from '@/lib/savedTrains';
 
 export function TrainDetails({ train, error }: TrainDetailsProps) {
@@ -16,6 +16,7 @@ export function TrainDetails({ train, error }: TrainDetailsProps) {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const { isSaved, toggleSaved } = useSavedTrains();
+  const [isNavigating, startNavigation] = useTransition();
 
   if (error || !train) {
     return (
@@ -25,7 +26,11 @@ export function TrainDetails({ train, error }: TrainDetailsProps) {
         title="Couldn't load this train"
         description="The API might be slow or temporarily unavailable. Please try again."
         action={
-          <Button size="small" onClick={() => router.refresh()}>
+          <Button
+            size="small"
+            loading={isNavigating}
+            onClick={() => startNavigation(() => router.refresh())}
+          >
             Retry
           </Button>
         }
@@ -57,7 +62,12 @@ export function TrainDetails({ train, error }: TrainDetailsProps) {
 
   return (
     <div style={{ maxWidth: 640 }}>
-      <Button color="default" variant="link" onClick={() => router.back()}>
+      <Button
+        color="default"
+        variant="link"
+        loading={isNavigating}
+        onClick={() => startNavigation(() => router.back())}
+      >
         &larr; Back to results
       </Button>
 
@@ -65,40 +75,42 @@ export function TrainDetails({ train, error }: TrainDetailsProps) {
         {train.from} → {train.to}
       </Typography.Title>
 
-      <Card>
-        <Space orientation="vertical">
-          <Typography.Text strong>{train.trainNumber}</Typography.Text>
-          <Typography.Text>
-            {train.departureDate} · {train.departureTime}–{train.arrivalTime}
-          </Typography.Text>
-          <Typography.Text>{train.carriageClass}</Typography.Text>
-          <Typography.Text strong style={{ fontSize: 18 }}>
-            €{train.price} <Typography.Text type="secondary">/ seat</Typography.Text>
-          </Typography.Text>
-          <Tag color={soldOut ? 'red' : 'green'}>
-            {soldOut ? 'Sold out' : `${train.seatsLeft} seats left`}
-          </Tag>
-          <Button
-            icon={
-              isSaved(train.id) ? <StarFilled style={{ color: '#faad14' }} /> : <StarOutlined />
-            }
-            onClick={() => toggleSaved(train.id)}
-          >
-            {isSaved(train.id) ? 'Saved for later' : 'Save for later'}
-          </Button>
-        </Space>
-      </Card>
+      <Flex vertical gap="middle">
+        <Card>
+          <Space orientation="vertical">
+            <Typography.Text strong>{train.trainNumber}</Typography.Text>
+            <Typography.Text>
+              {train.departureDate} · {train.departureTime}–{train.arrivalTime}
+            </Typography.Text>
+            <Typography.Text>{train.carriageClass}</Typography.Text>
+            <Typography.Text strong style={{ fontSize: 18 }}>
+              €{train.price} <Typography.Text type="secondary">/ seat</Typography.Text>
+            </Typography.Text>
+            <Tag color={soldOut ? 'red' : 'green'}>
+              {soldOut ? 'Sold out' : `${train.seatsLeft} seats left`}
+            </Tag>
+            <Button
+              icon={
+                isSaved(train.id) ? <StarFilled style={{ color: '#faad14' }} /> : <StarOutlined />
+              }
+              onClick={() => toggleSaved(train.id)}
+            >
+              {isSaved(train.id) ? 'Saved for later' : 'Save for later'}
+            </Button>
+          </Space>
+        </Card>
 
-      <BookingContent
-        seats={seats}
-        booking={booking}
-        bookingError={bookingError}
-        handleBook={handleBook}
-        soldOut={soldOut}
-        maxSeats={train.seatsLeft}
-        onSeatsChange={onSeatsChange}
-        submitting={submitting}
-      />
+        <BookingContent
+          seats={seats}
+          booking={booking}
+          bookingError={bookingError}
+          handleBook={handleBook}
+          soldOut={soldOut}
+          maxSeats={train.seatsLeft}
+          onSeatsChange={onSeatsChange}
+          submitting={submitting}
+        />
+      </Flex>
     </div>
   );
 }
