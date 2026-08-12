@@ -34,3 +34,7 @@ Open [http://localhost:3000](http://localhost:3000) — redirects to `/search`.
 - **`GET /trains` has no price filter**, though the brief's flow requires a max-budget step — filtering happens client-side on the page of results already returned, so `total`/pagination reflect the unfiltered set.
 - **`from`/`to` match station names** (e.g. "Berlin"), not the `/stations` dictionary key or `code` — confirmed by testing the live API.
 - **Route structure** (`/search` → `/search/results` → `/trains/[id]`) isn't prescribed by the brief — chosen so each step is its own shareable URL.
+
+## AI agent logs
+
+[`AI_LOG.md`](./AI_LOG.md) — full, unedited export of the Claude Code sessions this project was built in (tool calls/results collapsed into `<details>` blocks for readability, nothing removed).
